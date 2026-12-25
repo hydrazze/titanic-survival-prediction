@@ -1,0 +1,21 @@
+from src.config import config as cfg
+from src.data import load_data
+from src.preprocessing import build_preprocessing
+from src.validation import validation
+from src.models.classical import build_model
+from sklearn.pipeline import Pipeline
+from omegaconf import OmegaConf
+
+if __name__ == '__main__':
+    X_train, y_train, X_test, test_pass_id = load_data(cfg)
+
+    model = build_model(cfg.model_name, OmegaConf.to_container(cfg.models[cfg.model_name], resolve=True))
+    transformer = build_preprocessing(cfg)
+    pipeline = Pipeline([
+                            ('preprocessing', transformer), 
+                            ('model', model)
+                        ])
+
+    accuracy, std = validation(cfg, pipeline, X_train, y_train)
+
+    print(f'Model: {cfg.model_name}, accuracy: {accuracy}, std: {std}')

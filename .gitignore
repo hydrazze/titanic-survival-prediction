@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+kaggle.json
+.kaggle/
+credentials.json
+secrets.json
+
+# Datasets
+data/*
+!data/.gitkeep
+
+# Experiment outputs
+outputs/*
+!outputs/.gitkeep
+
+# Model checkpoints and weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.joblib
+*.cbm
+*.onnx
+*.safetensors
+
+# CatBoost
+catboost_info/
+
+# Experiment tracking
+wandb/
+mlruns/
+mlartifacts/
+lightning_logs/
+runs/
+
+# Logs
+logs/
+*.log
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Linters and type checkers
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
