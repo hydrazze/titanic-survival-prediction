@@ -39,6 +39,7 @@ Preprocessing is fitted independently within each training fold to prevent data 
 | EXP-009 | CatBoost | V1 | 0.8238 | 0.0168 | — |
 | EXP-010 | LightGBM | V1 | **0.8417** | 0.0230 | — |
 | EXP-011 | XGBoost | V1 | 0.8383 | 0.0298 | — |
+| EXP-012 | DNN | V1 | 0.7591 | 0.0756 | — |
 
 ## Experiment Log
 
@@ -131,6 +132,21 @@ Preprocessing is fitted independently within each training fold to prevent data 
 **Parameters:** `n_estimators=100`, `learning_rate=0.1`, `max_depth=6`, `subsample=0.8`, `objective=binary:logistic`, `random_state=42`, `verbosity=0`, `n_jobs=1`, `reg_alpha=0.0`, `reg_lambda=1.0`, `gamma=0.0`, `min_child_weight=1`, `colsample_bytree=1.0`, `tree_method=hist`
 
 **Notes:** Achieved the second-highest CV accuracy, but showed greater variability across folds than LightGBM and Random Forest.
+
+---
+
+### EXP-012 — DNN (Baseline MLP)
+
+**Architecture:** Linear(input_dim, 32) → ReLU → Linear(32, 1)
+
+**Parameters:** `optimizer=Adam`, `lr=0.001`,
+`batch_size=32`, `epochs=30`,
+`loss_fn=BCEWithLogitsLoss`, `threshold=0.5`
+
+**Notes:** First PyTorch baseline. Lower CV accuracy
+and higher variability across folds compared to
+classical ML models. Further training analysis
+and optimization are required.
 
 ## Best Result
 

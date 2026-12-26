@@ -5,7 +5,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 config = {
     'seed': 42,
-    'model_name': 'XGBClassifier',
+    'model_name': 'DNN',
     'metric': 'accuracy',
 
     'paths': {
@@ -92,6 +92,25 @@ config = {
             'min_child_weight': 1,
             'colsample_bytree': 1.0,
             'tree_method': 'hist'
+        }
+    },
+    
+    'dnn': {
+        'architecture': {
+            'hidden_dim': 32,
+            'output_dim': 1,
+            'activation': 'ReLU'
+        },
+        'training': {
+            'batch_size': 32,
+            'lr': 0.001,
+            'epochs': 30,
+            'optimizer': 'Adam',
+            'loss_fn': 'BCEWithLogitsLoss',
+            'device': 'cpu'
+        },
+        'inference': {
+            'threshold': 0.5
         }
     },
 
