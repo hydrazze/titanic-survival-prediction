@@ -5,7 +5,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 config = {
     'seed': 42,
-    'model_name': 'LogisticRegression',
+    'model_name': 'XGBClassifier',
+    'metric': 'accuracy',
 
     'paths': {
         'train': str(ROOT_DIR / 'data' / 'train.csv'),
@@ -20,6 +21,77 @@ config = {
         },
         'DummyClassifier': {
             'strategy': 'most_frequent'
+        },
+        'KNeighborsClassifier': {
+            'n_neighbors': 5,
+            'weights': 'uniform',
+            'metric': 'minkowski',
+            'p': 2
+        },
+        'SVM': {
+            'C': 1,
+            'kernel': 'rbf',
+            'gamma': 'scale',
+            'degree': 3
+        },
+        'DecisionTreeClassifier': {
+            'criterion': 'gini',
+            'max_depth': 7,
+            'min_samples_split': 2,
+            'min_samples_leaf': 1, 
+            'max_features': None,
+            'random_state': '${seed}',
+            'ccp_alpha': 0.0
+        },
+        'RandomForestClassifier': {
+            'n_estimators': 100,
+            'criterion': 'gini',
+            'max_depth': 7,
+            'min_samples_split': 2,
+            'min_samples_leaf': 1, 
+            'max_features': 'sqrt',
+            'bootstrap': True,
+            'random_state': '${seed}'
+        },
+        'CatBoostClassifier': {
+            'iterations': 100,
+            'depth': 6,
+            'learning_rate': 0.1,
+            'l2_leaf_reg': 3.0,
+            'loss_function': 'Logloss',
+            'random_seed': '${seed}',
+            'verbose': False,
+            'allow_writing_files': False,
+            'thread_count': 1
+        },
+        'LGBMClassifier': {
+            'n_estimators': 100,
+            'learning_rate': 0.1,
+            'min_child_samples': 20,
+            'max_depth': 6,
+            'num_leaves': 10,
+            'objective': 'binary',
+            'subsample': 0.8,
+            'subsample_freq': 1,
+            'n_jobs': 1,
+            'random_state': '${seed}',
+            'verbosity': -1
+        },
+        'XGBClassifier': {
+            'n_estimators': 100,
+            'learning_rate': 0.1,
+            'max_depth': 6,
+            'subsample': 0.8,
+            'objective': 'binary:logistic',
+            'random_state': '${seed}',
+            'verbosity': 0,
+            'n_jobs': 1,
+            'reg_alpha': 0.0,
+            'reg_lambda': 1.0, 
+            'gamma': 0.0,
+            'min_child_weight': 1,
+            'colsample_bytree': 1.0,
+            'tree_method': 'hist'
         }
     },
 
