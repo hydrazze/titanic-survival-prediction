@@ -97,17 +97,52 @@ config = {
     
     'dnn': {
         'architecture': {
-            'hidden_dim': 32,
+            'hidden_dims': [64, 32],
             'output_dim': 1,
-            'activation': 'ReLU'
+            'activation': 'ReLU',
+            'batch_norm': True,
+            'dropout': 0.0
         },
         'training': {
             'batch_size': 32,
-            'lr': 0.001,
             'epochs': 30,
-            'optimizer': 'Adam',
+            'shuffle': True,
             'loss_fn': 'BCEWithLogitsLoss',
-            'device': 'cpu'
+
+            'optimizer': 'Adam',
+
+            'optimizers': {
+                'Adam': {
+                    'lr': 0.001,
+                    'weight_decay': 0.0
+                },
+                'AdamW': {
+                    'lr': 0.001,
+                    'weight_decay': 0.01
+                },
+                'SGD': {
+                    'lr': 0.01,
+                    'momentum': 0.0,
+                    'weight_decay': 0.0
+                }
+            }
+        },
+        'scheduler': 'StepLR',
+
+        'schedulers': {
+            'CosineAnnealingLR': {
+                'T_max': '${dnn.training.epochs}',
+                'eta_min': 0.00001
+            },
+            'StepLR': {
+                'step_size': 10,
+                'gamma': 0.5
+            }
+        },
+        'early_stopping': {
+            'enabled': False,
+            'patience': 10,
+            'min_delta': 0.0001
         },
         'inference': {
             'threshold': 0.5

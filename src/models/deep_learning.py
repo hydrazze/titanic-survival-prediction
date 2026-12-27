@@ -6,18 +6,21 @@ def build_activation(activation_name):
         'ReLU': nn.ReLU,
         'GeLU': nn.GELU,
         'Tanh': nn.Tanh,
-        'Sigmoid': nn.Sigmoid
+        'Sigmoid': nn.Sigmoid,
+        'LeakyReLU': nn.LeakyReLU,
+        'SiLU': nn.SiLU
     }
     
     return activation_dict[activation_name]()
 
-def build_optimizer(cfg, model, optimizer_name):
+def build_optimizer(model, optimizer_name, params):
     optimizer_dict = {
         'Adam': optim.Adam,
-        'AdamW': optim.AdamW
+        'AdamW': optim.AdamW,
+        'SGD': optim.SGD
     }
     
-    return optimizer_dict[optimizer_name](model.parameters(), lr=cfg.dnn.training.lr)
+    return optimizer_dict[optimizer_name](model.parameters(), **params)
 
 def build_loss(loss_name):
     loss_dict = {
@@ -25,3 +28,11 @@ def build_loss(loss_name):
     }
     
     return loss_dict[loss_name]()
+
+def build_scheduler(scheduler_name, optimizer, params):
+    scheduler_dict = {
+        'CosineAnnealingLR': optim.lr_scheduler.CosineAnnealingLR,
+        'StepLR': optim.lr_scheduler.StepLR
+    }
+    
+    return scheduler_dict[scheduler_name](optimizer, **params)

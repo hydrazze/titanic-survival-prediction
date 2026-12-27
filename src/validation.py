@@ -1,9 +1,11 @@
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from src.training.dataset import build_dataloader
 from src.models.dnn import MLP
-from src.models.deep_learning import build_optimizer, build_loss
+from src.models.deep_learning import build_optimizer, build_loss, build_scheduler
 from src.training.train import train_one_epoch
 from src.training.evaluate import evaluate_model
+from src.training.early_stopping import EarlyStopping
+from omegaconf import OmegaConf
 import torch
 import numpy as np
 
@@ -24,7 +26,7 @@ def validation(cfg, pipeline, X, y):
   
   
 def validation_dnn(cfg, transformer, X, y):  
-    accuracy_folds = []
+    val_accuracy_folds, accuracy_folds, train_loss_folds, val_loss_folds = [], [], [], []
     
     cv = StratifiedKFold(n_splits=cfg.validation.n_splits, shuffle=cfg.validation.shuffle, random_state=cfg.seed)
     for (train_idx, val_idx) in cv.split(X, y):
@@ -41,19 +43,53 @@ def validation_dnn(cfg, transformer, X, y):
       
       model = MLP(cfg, X_train.shape[1])
       
-      optimizer = build_optimizer(cfg, model, cfg.dnn.training.optimizer)
+      optimizer = build_optimizer(model, cfg.dnn.training.optimizer, OmegaConf.to_container(cfg.dnn.training.optimizers[cfg.dnn.training.optimizer], resolve=True))
       criterion = build_loss(cfg.dnn.training.loss_fn)
+      # scheduler = build_scheduler(cfg.dnn.scheduler, optimizer, OmegaConf.to_container(cfg.dnn.schedulers[cfg.dnn.scheduler], resolve=True))
+      early_stopping = EarlyStopping(
+          patience=cfg.dnn.early_stopping.patience,
+          min_delta=cfg.dnn.early_stopping.min_delta
+      )
       
-      train_loss, val_accuracy = [], []
+      train_loss, val_loss, val_accuracy = [], [], []
       
       for epoch in range(cfg.dnn.training.epochs):
         train_loss_epoch = train_one_epoch(model, loader_train, optimizer, criterion)
-        val_accuracy_epoch = evaluate_model(model, loader_val, criterion, cfg.dnn.inference.threshold)
+        val_accuracy_epoch, val_loss_epoch = evaluate_model(model, loader_val, criterion, cfg.dnn.inference.threshold)
+        # scheduler.step()
       
         train_loss.append(train_loss_epoch)
         val_accuracy.append(val_accuracy_epoch)
+        val_loss.append(val_loss_epoch)
+        
+        if cfg.dnn.early_stopping.enabled:
+          if early_stopping.step(val_loss_epoch, model, epoch):
+              break
       
-      accuracy_folds.append(val_accuracy)
+      train_loss_folds.append(train_loss)
+      val_loss_folds.append(val_loss)
+      val_accuracy_folds.append(val_accuracy)
+
+      if cfg.dnn.early_stopping.enabled:
+        model.load_state_dict(early_stopping.best_state)
+        accuracy_folds.append(val_accuracy[early_stopping.best_epoch])
+      else:
+        accuracy_folds.append(val_accuracy[-1])
     
-    return np.mean(accuracy_folds), np.std(accuracy_folds)
-  
+    min_epochs = min(len(history) for history in train_loss_folds)
+
+    train_loss_folds = [h[:min_epochs] for h in train_loss_folds]
+    val_loss_folds = [h[:min_epochs] for h in val_loss_folds]
+    val_accuracy_folds = [h[:min_epochs] for h in val_accuracy_folds]
+    
+    mean_train_loss = np.mean(train_loss_folds, axis=0)
+    mean_val_loss = np.mean(val_loss_folds, axis=0)
+    mean_val_accuracy = np.mean(val_accuracy_folds, axis=0)
+    
+    return (
+      np.mean(accuracy_folds),
+      np.std(accuracy_folds),
+      mean_train_loss,
+      mean_val_loss,
+      mean_val_accuracy
+  )
