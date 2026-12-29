@@ -1,4 +1,4 @@
-from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.model_selection import StratifiedKFold, cross_validate
 from src.training.dataset import build_dataloader
 from src.models.dnn import MLP
 from src.models.deep_learning import build_optimizer, build_loss, build_scheduler
@@ -12,17 +12,19 @@ import numpy as np
 def validation(cfg, pipeline, X, y):  
     cv = StratifiedKFold(n_splits=cfg.validation.n_splits, shuffle=cfg.validation.shuffle, random_state=cfg.seed)
     # cv = StratifiedShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
-    cross_score = cross_val_score(
+    results = cross_validate(
                     estimator=pipeline,
                     X=X,
                     y=y,
                     cv=cv, 
                     scoring=cfg.metric,
                     n_jobs=-1,
-                    error_score='raise'
+                    error_score='raise',
+                    return_estimator=True
                   )
+    cross_score = results['test_score']
     
-    return cross_score.mean(), cross_score.std()
+    return cross_score.mean(), cross_score.std(), results['estimator']
   
   
 def validation_dnn(cfg, transformer, X, y):  
@@ -45,7 +47,8 @@ def validation_dnn(cfg, transformer, X, y):
       
       optimizer = build_optimizer(model, cfg.dnn.training.optimizer, OmegaConf.to_container(cfg.dnn.training.optimizers[cfg.dnn.training.optimizer], resolve=True))
       criterion = build_loss(cfg.dnn.training.loss_fn)
-      # scheduler = build_scheduler(cfg.dnn.scheduler, optimizer, OmegaConf.to_container(cfg.dnn.schedulers[cfg.dnn.scheduler], resolve=True))
+      if cfg.dnn.scheduler_enable:
+        scheduler = build_scheduler(cfg.dnn.scheduler, optimizer, OmegaConf.to_container(cfg.dnn.schedulers[cfg.dnn.scheduler], resolve=True))
       early_stopping = EarlyStopping(
           patience=cfg.dnn.early_stopping.patience,
           min_delta=cfg.dnn.early_stopping.min_delta
@@ -56,7 +59,8 @@ def validation_dnn(cfg, transformer, X, y):
       for epoch in range(cfg.dnn.training.epochs):
         train_loss_epoch = train_one_epoch(model, loader_train, optimizer, criterion)
         val_accuracy_epoch, val_loss_epoch = evaluate_model(model, loader_val, criterion, cfg.dnn.inference.threshold)
-        # scheduler.step()
+        if cfg.dnn.scheduler_enable:
+          scheduler.step()
       
         train_loss.append(train_loss_epoch)
         val_accuracy.append(val_accuracy_epoch)

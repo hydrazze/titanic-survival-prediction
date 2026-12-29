@@ -4,7 +4,7 @@ import torch.optim as optim
 def build_activation(activation_name):
     activation_dict = {
         'ReLU': nn.ReLU,
-        'GeLU': nn.GELU,
+        'GELU': nn.GELU,
         'Tanh': nn.Tanh,
         'Sigmoid': nn.Sigmoid,
         'LeakyReLU': nn.LeakyReLU,
