@@ -9,6 +9,8 @@ from src.plots import plot_history, barh_feature_importance
 from src.features import build_features
 from src.transformers import GroupTransformer, GroupAgeImputer
 from src.feature_importance import get_mean_feature_importance
+from src.models.ensemble import build_ensemble
+from src.submission import generate_submission
 
 if __name__ == '__main__':
     X_train, y_train, X_test, test_pass_id = load_data(cfg)
@@ -42,6 +44,9 @@ if __name__ == '__main__':
             cfg, preprocessing_pipeline, X_train, y_train
         )
         plot_history(train_loss, val_loss, val_accuracy)
+    elif cfg.model_name in ['VotingClassifier', 'StackingClassifier']:
+        pipeline = build_ensemble(cfg, preprocessing_pipeline)
+        accuracy, std, estimators = validation(cfg, pipeline, X_train, y_train)
     else:    
         model = build_model(cfg.model_name, OmegaConf.to_container(cfg.models[cfg.model_name], resolve=True))
         pipeline = Pipeline([
@@ -50,6 +55,16 @@ if __name__ == '__main__':
                             ])
 
         accuracy, std, estimators = validation(cfg, pipeline, X_train, y_train)
+        
+        if cfg.submission.enabled:
+            generate_submission(
+                cfg,
+                pipeline,
+                X_train,
+                y_train,
+                X_test,
+                test_pass_id
+            )
         
         # importance = get_mean_feature_importance(estimators)
         

@@ -14,6 +14,11 @@ config = {
         'outputs': str(ROOT_DIR / 'outputs')
     },
     
+    'submission': {
+        'enabled': True,
+        'filename': 'submission_4.csv'
+    },
+    
     'models': {
         'LogisticRegression': {
             'max_iter': 100,
@@ -95,6 +100,17 @@ config = {
         }
     },
     
+    'ensemble': {
+        'models': [
+            'LGBMClassifier',
+            'RandomForestClassifier',
+            'XGBClassifier'
+        ],
+        'voting': 'soft',
+        'weights': None,
+        'stacking_cv': 5
+    },
+    
     'dnn': {
         'architecture': {
             'hidden_dims': [64, 32],
@@ -150,7 +166,7 @@ config = {
     },
     
     'feature_engineering': {
-        'enabled': True,
+        'enabled': False,
         'FamilySize': {'enabled': True, 
                        'name': 'FamilySize', 
                        'num_feat': True, 
