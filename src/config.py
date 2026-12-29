@@ -16,13 +16,13 @@ config = {
     
     'submission': {
         'enabled': True,
-        'filename': 'submission_4.csv'
+        'filename': 'submission.csv'
     },
     
     'models': {
         'LogisticRegression': {
             'max_iter': 100,
-            'alpha': 1.0
+            'C': 1.0
         },
         'DummyClassifier': {
             'strategy': 'most_frequent'
@@ -166,7 +166,7 @@ config = {
     },
     
     'feature_engineering': {
-        'enabled': False,
+        'enabled': True,
         'FamilySize': {'enabled': True, 
                        'name': 'FamilySize', 
                        'num_feat': True, 
